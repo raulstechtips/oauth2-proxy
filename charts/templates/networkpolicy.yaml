@@ -1,0 +1,60 @@
+{{- if eq (include "oauth2-proxy-wrapper.activeProfile" .) "prod" }}
+{{- /*
+prod only: deny all traffic to and from the oauth2-proxy pods, then allow only what they need.
+Other profiles (dev) render no NetworkPolicy.
+*/ -}}
+{{- $np := .Values.networkPolicy }}
+{{- $up := index .Values "oauth2-proxy" }}
+{{- /* Same port choice as the upstream Deployment. */ -}}
+{{- $port := $up.containerPort | default (eq $up.httpScheme "https" | ternary 4443 4180) }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "oauth2-proxy-wrapper.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $up.nameOverride | default "oauth2-proxy" }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Traefik: the forwardAuth middleware and the /oauth2/ route. The metrics port stays closed.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.traefik.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $np.traefik.podLabels | nindent 14 }}
+      ports:
+        - { port: {{ $port }}, protocol: TCP }
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    # Keycloak (OIDC issuer), through Traefik.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.traefik.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $np.traefik.podLabels | nindent 14 }}
+      ports:
+        - { port: {{ $np.traefik.websecurePort }}, protocol: TCP }
+    {{- with $np.extraEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}

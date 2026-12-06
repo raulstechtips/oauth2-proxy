@@ -27,7 +27,18 @@ and `oauth-verify` middlewares that use this Service.
 | `infisical.projectSlug`, `environmentSlug` | Environment connection |
 | `clientSecret`, `configSecret` | Enabled switch, target name, path, recursive flag, refresh interval, key mapping |
 | `ingressRoute` | Enabled switch, host, TLS Secret, entry points, class, middlewares |
+| `activeProfile` | `prod` (default) renders the NetworkPolicy. `dev` renders none. `global.activeProfile` wins |
+| `networkPolicy.traefik.*` | Traefik namespace, pod labels and `websecurePort` (8443): the only ingress source, and the egress path to Keycloak |
+| `networkPolicy.extraEgress` | More egress rules (NetworkPolicy egress rule list). Default `[]` |
 | `oauth2-proxy` | Values passed unchanged to the dependency |
+
+With the `prod` profile, the NetworkPolicy `<release>` gives the oauth2-proxy
+pods a default deny, then allows ingress from Traefik on the HTTP port (the
+forwardAuth middleware and the `/oauth2/` route) and egress to DNS, Traefik 8443
+(Keycloak, the OIDC issuer) and `networkPolicy.extraEgress`. The metrics port
+stays closed. There is no public internet and no API server egress. The
+ServiceAccount token is not mounted, because oauth2-proxy does not call the
+Kubernetes API.
 
 Wrapper features are off by default. `cluster-config/apps/dev/oauth2-proxy.yaml`
 enables them and supplies environment values. No secret values are stored in these

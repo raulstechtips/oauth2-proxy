@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `activeProfile` (default `prod`, `global.activeProfile` wins). With `prod`, the NetworkPolicy `<release>` denies all traffic to and from the oauth2-proxy pods, then allows ingress from Traefik on the HTTP port and egress to DNS, Traefik (Keycloak) and `networkPolicy.extraEgress` ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
+
 ### Changed
+
+- Turn off the ServiceAccount token mount. oauth2-proxy does not call the Kubernetes API ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 
 ### Fixed
 

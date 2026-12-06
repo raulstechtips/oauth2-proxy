@@ -1,4 +1,21 @@
 # Environment values live in cluster-config. No secret values here.
+
+# prod renders the NetworkPolicy; dev renders none. global.activeProfile wins.
+activeProfile: prod
+
+# Used only when the active profile is prod. The oauth2-proxy pods get a default deny, then:
+# ingress from Traefik on the HTTP port (forwardAuth middleware and the /oauth2/ route);
+# egress to DNS, Traefik (Keycloak, the OIDC issuer) and extraEgress.
+# The metrics port stays closed. No public internet and no API server egress.
+networkPolicy:
+  traefik:
+    namespace: traefik
+    podLabels:
+      app.kubernetes.io/name: traefik
+    # Traefik pod port behind the LoadBalancer 443 (internal hosts such as Keycloak).
+    websecurePort: 8443
+  # More egress rules (NetworkPolicy egress rule list).
+  extraEgress: []
 infisical:
   authRef:
     name: ""
@@ -81,3 +98,6 @@ oauth2-proxy:
                   values: [oauth2-proxy]
             topologyKey: kubernetes.io/hostname
   replicaCount: 3
+  # oauth2-proxy does not call the Kubernetes API.
+  serviceAccount:
+    automountServiceAccountToken: false
