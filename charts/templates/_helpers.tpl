@@ -45,3 +45,8 @@ spec:
           {{ $key }}: {{ printf "{{ .%s.Value }}" $source | quote }}
           {{- end }}
 {{- end -}}
+
+{{/* Active profile: global.activeProfile wins over activeProfile. */}}
+{{- define "oauth2-proxy-wrapper.activeProfile" -}}
+{{- dig "activeProfile" "" (.Values.global | default dict) | default .Values.activeProfile -}}
+{{- end -}}
