@@ -3,6 +3,10 @@ project-config:
   project-description: "Helm chart that installs OAuth2 Proxy in the cluster"
   project-namespace: oauth2-proxy
   publish-targets: [ghcr]
+  argo-deploy-targets:
+    - oauth2-proxy
+  argo-release-targets:
+    - oauth2-proxy
   pipeline-steps:
     helm-test: true
     trivy-scan: true
