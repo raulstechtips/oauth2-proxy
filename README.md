@@ -51,7 +51,7 @@ are not repeated.
 
 ## Upgrades
 
-Change the pinned dependency version in `charts/Chart.yaml`, run
+Renovate opens the upgrade PRs and updates `charts/Chart.lock`. To upgrade by hand, change the pinned dependency version in `charts/Chart.yaml`, run
 `/opt/homebrew/bin/helm dependency update charts`, and retain `charts/Chart.lock`.
 Review the upstream default image and all changed defaults. Run the wrapper checks
 with an isolated `TMPDIR`, then render with the apps/dev values and compare to live.
