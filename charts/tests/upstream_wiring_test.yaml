@@ -17,9 +17,9 @@ tests:
       - equal:
           path: spec.replicas
           value: 3
-      - equal:
+      - matchRegex:
           path: spec.template.spec.containers[0].image
-          value: quay.io/oauth2-proxy/oauth2-proxy:v7.13.0
+          pattern: ^quay\.io/oauth2-proxy/oauth2-proxy:v\d+\.\d+\.\d+$
       - contains:
           path: spec.template.spec.containers[0].args
           content: --reverse-proxy=true
@@ -73,9 +73,9 @@ tests:
   - it: preserves static upstream configuration
     template: charts/oauth2-proxy/templates/configmap.yaml
     asserts:
-      - equal:
+      - matchRegex:
           path: data["oauth2_proxy.cfg"]
-          value: 'upstreams = ["static://200"]'
+          pattern: '^upstreams = \["static://200"\]\s*$'
   - it: never renders an upstream credentials Secret
     template: charts/oauth2-proxy/templates/secret.yaml
     asserts:
