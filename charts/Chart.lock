@@ -1,6 +1,6 @@
 dependencies:
 - name: oauth2-proxy
   repository: https://oauth2-proxy.github.io/manifests
-  version: 8.5.1
-digest: sha256:b23a0119592d3183635ae9ba39139a86a55a93368a70656b6fc9ff5edd5dfc5f
-generated: "2026-12-27T03:50:44.248454068Z"
+  version: 10.7.4
+digest: sha256:54dd25e2505158e1ed96efb8bba93b93f9be7b763cf28b39c0837ad7864c2ee7
+generated: "2026-12-27T21:55:03.068395354Z"
